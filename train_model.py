@@ -58,7 +58,7 @@ def split_words(words):
     signatures = {word: "".join(sorted(word)) for word in words}
     groups = sorted(set(signatures.values()))
     np.random.default_rng(SEED).shuffle(groups)
-    val_count = max(1, len(groups) // 10) if len(groups) > 1 else 0
+    val_count = max(1, round(len(groups) * 0.2)) if len(groups) > 1 else 0
     val_groups = set(groups[:val_count])
     train_words = [word for word in words if signatures[word] not in val_groups]
     val_words = [word for word in words if signatures[word] in val_groups]
@@ -112,6 +112,7 @@ def main():
     word_limit = ask_positive_int("English words before validation split", 50_000)
     epochs = ask_positive_int("Training epochs", 20)
     batch_size = ask_positive_int("Batch size", 256)
+    SEED = ask_positive_int("Random seed", 42)
     save_path = ask_save_path()
 
     words = get_words(word_limit)
