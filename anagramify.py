@@ -1,5 +1,3 @@
-"""Generate English-like pseudowords from the letters of an anagram."""
-
 import re
 from functools import lru_cache
 from math import factorial, prod
@@ -11,7 +9,7 @@ from tensorflow import keras
 from wordfreq import iter_wordlist
 
 
-DEFAULT_MODEL = Path(__file__).resolve().with_name("pseudoword.keras")
+DEFAULT_MODEL = Path(__file__).resolve().with_name("anagramizer.keras")
 
 
 def ask_anagram(max_length):
@@ -26,7 +24,7 @@ def ask_start(letters:str):
     while True:
         again = False
 
-        start = input("Start with [random]: ").strip().lower()
+        start = input("Start with (default random): ").strip().lower()
         if start in {"", "random"}:
             return None
         letters2 = letters
@@ -44,7 +42,7 @@ def ask_start(letters:str):
 
 def ask_result_count():
     while True:
-        raw = input("How many generations? [20]: ").strip()
+        raw = input("How many generations? (default 20): ").strip()
         try:
             count = int(raw) if raw else 20
         except ValueError:
@@ -63,7 +61,7 @@ def generate_candidates(model, letters, start, count, rng):
         prefix_all = tuple()
         for letter in start:
             start_id = ALPHABET.index(letter)
-            # Stop early if we've sampled every possible permutation for this start.
+            
             if start_id is not None:
                 prefix_all += (start_id,)
                 free_counts[start_id] -= 1
@@ -113,7 +111,7 @@ def main():
     raw = input(f"Model path [{DEFAULT_MODEL.name}]: ").strip().strip('"')
     path = Path(raw).expanduser() if raw else DEFAULT_MODEL
     if not path.is_file():
-        raise SystemExit(f"Model file not found: {path}\nRun train_model.py to create it.")
+        raise SystemExit(f"Model file not found: {path}")
 
     try:
         model = keras.models.load_model(path, compile=False)
@@ -128,7 +126,7 @@ def main():
         or len(model.outputs) != 1
         or tuple(model.outputs[0].shape[1:]) != (26,)
     ):
-        raise SystemExit("Choose a model saved by train_model.py.")
+        raise SystemExit("Model not in right format.")
 
     known_words = [l for l in set(iter_wordlist("en")) if re.fullmatch(r"[a-z]+", l)]
     while True:

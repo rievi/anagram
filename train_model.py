@@ -11,8 +11,8 @@ from wordfreq import iter_wordlist
 
 
 MAX_WORD_LENGTH = 24
-DEFAULT_MODEL = Path(__file__).resolve().with_name("pseudoword.keras")
-SEED = 42
+DEFAULT_MODEL = Path(__file__).resolve().with_name("anagramizer.keras")
+#SEED = 42
 
 
 def ask_positive_int(label, default):
