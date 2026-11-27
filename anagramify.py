@@ -136,7 +136,7 @@ def main():
         results = generate_candidates(model, letters, start, count, np.random.default_rng())
 
         for i, result in enumerate(sorted(results, key=lambda x: (-results[x],x)), 1):
-            print(f"{i}. {result} [{results[result]}] {"*" if result in known_words else ""}")
+            print(f"{i}. {result} [{results[result]}] {'*' if result in known_words else ''}")
 
 
 if __name__ == "__main__":
