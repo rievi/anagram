@@ -139,6 +139,8 @@ def main():
             print(f"{i}. {result} [{results[result]}] {'*' if result in known_words else ''}")
 
 
+
+
 if __name__ == "__main__":
     try:
         main()
