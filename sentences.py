@@ -16,6 +16,7 @@ OTHER = 1
 
 DEFAULT_MODEL = Path(__file__).resolve().with_name("anagramizer.keras")
 
+
 def get_model():
     raw = input(f"Model path [{DEFAULT_MODEL.name}]: ").strip().strip('"')
     path = Path(raw).expanduser() if raw else DEFAULT_MODEL
@@ -40,12 +41,17 @@ def get_model():
     return model
 
 def ask_sentences(wrap_length):
-    raw_sentences = input(f"Input sentence to anagramify: ").lower()
+    global capitals, caps
+    raw_sentences = input(f"Input sentence to anagramify: ")
     sentences_list = re.split(r"(?<=[A-Za-z])(?=[^A-Za-z])|(?<=[^A-Za-z])(?=[A-Za-z])", raw_sentences)
     res = []
-    for word in sentences_list:
-        if re.fullmatch(r"[a-z]+", word):
-            for part in textwrap.wrap(word,wrap_length):
+    for i,word in enumerate(sentences_list):
+        if re.fullmatch(r"[A-Za-z]+", word):
+            if word.capitalize() == word:
+                capitals.append(i)
+            elif word.upper() == word:
+                caps.append(i)
+            for part in textwrap.wrap(word.lower(),wrap_length):
                 res.append((WORD,part))
         else:
             res.append((OTHER,word))
@@ -87,6 +93,9 @@ def anagramify_word(model, letters, rng):
 model = get_model()
 
 while True:
+    capitals = []
+    caps = []
+
     seen_same = True if input("Make the same words appear consistently? (y/N): ").lower() == "y" else False
     seen_dict = {}
     if seen_same:
@@ -105,15 +114,28 @@ while True:
 
     sentences = ask_sentences(wrap_length)
     res = ""
-    for (_type, word) in sentences:
+    for i, (_type, word) in enumerate(sentences):
         if _type == WORD:
             if seen_same and word in seen_dict:
-                res += seen_dict[word]
+                if i in capitals:
+                    res_word = seen_dict[word].capitalize()
+                elif i in caps:
+                    res_word = seen_dict[word].upper()
+                else:
+                    res_word = seen_dict[word]
+                res += res_word
                 continue
-            res_word = anagramify_word(model, word, np.random.default_rng())
+            while True:
+                res_word = anagramify_word(model, word, np.random.default_rng())
+                if res_word != word or len(word) <= 2:
+                    break
+            if i in capitals:
+                res_word = res_word.capitalize()
+            elif i in caps:
+                res_word = res_word.upper()
             res += res_word
             if seen_same:
-                seen_dict[word] = res_word
+                seen_dict[word] = res_word.lower()
         else:
             res += word
     print(res)
